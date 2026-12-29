@@ -1,6 +1,11 @@
 import net from 'node:net';
+import { basename } from 'node:path';
 
 export interface HerdrEnvironment { paneId: string; endpoint: string }
+/** The pane agent name Herdr knows this process by: Pi-Bolt reports itself as `pi-bolt`, Pi as `pi`. */
+export function herdrAgentName(execPath: string = process.execPath): string {
+  return /^pi-bolt(?:\.exe)?$/i.test(basename(execPath)) ? 'pi-bolt' : 'pi';
+}
 export function herdrEnvironment(env: NodeJS.ProcessEnv, platform = process.platform): HerdrEnvironment | undefined {
   if (env.HERDR_ENV !== '1' || !env.HERDR_PANE_ID || !env.HERDR_SOCKET_PATH) return undefined;
   const socket = env.HERDR_SOCKET_PATH;
@@ -12,7 +17,7 @@ export interface MetadataRequest {
   id: string;
   method: 'pane.report_metadata';
   params: {
-    pane_id: string; source: string; agent: 'pi'; seq: number;
+    pane_id: string; source: string; agent: string; seq: number;
     display_agent?: string; clear_display_agent?: boolean;
     tokens: Record<string, string | null>; ttl_ms: number;
   };

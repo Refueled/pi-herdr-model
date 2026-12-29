@@ -17,7 +17,7 @@ export class ModelReporter {
   private seq = Date.now() * 1000;
   lastError: string | undefined;
 
-  constructor(private readonly paneId: string, private readonly send: Send) {}
+  constructor(private readonly paneId: string, private readonly send: Send, private readonly agent: string = 'pi') {}
 
   startHeartbeat(intervalMs = HEARTBEAT_MS): void {
     if (this.timer || this.stopped) return;
@@ -50,7 +50,7 @@ export class ModelReporter {
     return {
       id: `${SOURCE}:${seq}`, method: 'pane.report_metadata',
       params: {
-        pane_id: this.paneId, source: SOURCE, agent: 'pi', seq,
+        pane_id: this.paneId, source: SOURCE, agent: this.agent, seq,
         ...(clear ? { clear_display_agent: true } : { display_agent: metadata.display_agent }),
         tokens: metadata.tokens, ttl_ms: LEASE_MS,
       },

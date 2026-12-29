@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
-import { herdrEnvironment, socketSender, type MetadataRequest } from '../src/transport.js';
+import { herdrAgentName, herdrEnvironment, socketSender, type MetadataRequest } from '../src/transport.js';
 
 const request: MetadataRequest = {
   id: 'test:1', method: 'pane.report_metadata',
@@ -19,6 +19,12 @@ async function server(t: TestContext, handler: (socket: net.Socket) => void): Pr
   t.after(async () => { for (const socket of clients) socket.destroy(); await new Promise<void>(resolve => s.close(() => resolve())); });
   return endpoint;
 }
+test('agent name is pi-bolt for Pi-Bolt executables and pi otherwise', () => {
+  assert.equal(herdrAgentName('C:\\Users\\x\\.pi-bolt\\pi-bolt-win32-x64-jit\\pi-bolt.exe'), 'pi-bolt');
+  assert.equal(herdrAgentName('/usr/local/bin/pi-bolt'), 'pi-bolt');
+  assert.equal(herdrAgentName('C:\\Program Files\\nodejs\\node.exe'), 'pi');
+  assert.equal(herdrAgentName('/usr/bin/node'), 'pi');
+});
 test('environment is inert without all three Herdr fields', () => {
   assert.equal(herdrEnvironment({}), undefined);
   assert.equal(herdrEnvironment({ HERDR_ENV: '1', HERDR_PANE_ID: 'p' }), undefined);

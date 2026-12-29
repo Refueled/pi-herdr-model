@@ -4,6 +4,14 @@ import { ModelReporter, LEASE_MS, SOURCE } from '../src/reporter.js';
 import type { MetadataRequest, Send } from '../src/transport.js';
 
 const model = { id: 'gpt-5.6-sol', provider: 'openai-codex' };
+test('reports with the pane agent name it was given', async () => {
+  const requests: MetadataRequest[] = [];
+  const reporter = new ModelReporter('pane:test', async request => { requests.push(request); return { ok: true }; }, 'pi-bolt');
+  await reporter.update(model);
+  assert.equal(requests[0].params.agent, 'pi-bolt');
+  await reporter.stop();
+  assert.equal(requests.at(-1)!.params.agent, 'pi-bolt');
+});
 test('deduplicates successful updates; heartbeat renews the lease', async () => {
   const requests: MetadataRequest[] = [];
   const reporter = new ModelReporter('pane:test', async request => { requests.push(request); return { ok: true }; });

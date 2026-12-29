@@ -2,7 +2,7 @@ import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-a
 import { modelMetadata } from './model.js';
 import { withTitleCache } from './cache.js';
 import { ModelReporter } from './reporter.js';
-import { herdrEnvironment, socketSender } from './transport.js';
+import { herdrAgentName, herdrEnvironment, socketSender } from './transport.js';
 
 /** Display-only integration. The official Herdr/Pi state reporter remains authoritative. */
 export default function herdrModel(pi: ExtensionAPI): void {
@@ -17,7 +17,7 @@ export default function herdrModel(pi: ExtensionAPI): void {
     const env = herdrEnvironment(process.env);
     if (!env) return;
     if (reporter) await reporter.stop();
-    reporter = new ModelReporter(env.paneId, withTitleCache(socketSender(env.endpoint)));
+    reporter = new ModelReporter(env.paneId, withTitleCache(socketSender(env.endpoint)), herdrAgentName());
     await reporter.update(ctx.model);
     reporter.startHeartbeat();
   });
